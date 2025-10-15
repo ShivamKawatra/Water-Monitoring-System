@@ -305,6 +305,220 @@
             font-size: 0.9rem;
         }
 
+        .alert-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .summary-card.critical {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .summary-card.warning {
+            border-left: 4px solid #f39c12;
+        }
+
+        .summary-card.info {
+            border-left: 4px solid #3498db;
+        }
+
+        .summary-card i {
+            font-size: 2rem;
+        }
+
+        .summary-card.critical i {
+            color: #e74c3c;
+        }
+
+        .summary-card.warning i {
+            color: #f39c12;
+        }
+
+        .summary-card.info i {
+            color: #3498db;
+        }
+
+        .alert-filters {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e1e5e9;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .alerts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .alert-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .alert-item.critical {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .alert-item.warning {
+            border-left: 4px solid #f39c12;
+        }
+
+        .alert-item.info {
+            border-left: 4px solid #3498db;
+        }
+
+        .alert-item.resolved {
+            opacity: 0.7;
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+            margin-top: 0.25rem;
+        }
+
+        .alert-icon .fa-exclamation-triangle {
+            color: #e74c3c;
+        }
+
+        .alert-icon .fa-exclamation-circle {
+            color: #f39c12;
+        }
+
+        .alert-icon .fa-info-circle {
+            color: #3498db;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-header h4 {
+            margin: 0;
+            color: #333;
+        }
+
+        .alert-time {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .alert-message {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .alert-meta {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .alert-type, .alert-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .alert-type {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .alert-status {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+
+        .alert-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .btn-resolve {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 5px;
+            color: white;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .notification.success {
+            background: #27ae60;
+        }
+
+        .notification.error {
+            background: #e74c3c;
+        }
+
+        .notification.info {
+            background: #3498db;
+        }
+
         @media (max-width: 768px) {
             .sidebar {
                 transform: translateX(-100%);
@@ -413,7 +627,7 @@
 
             <section id="alerts" class="content-section">
                 <h2 class="section-title">Alert Management</h2>
-                <p>View and manage system alerts and notifications.</p>
+                <div id="alertsList"></div>
             </section>
 
             <section id="reports" class="content-section">
@@ -429,6 +643,7 @@
     </div>
 
     <script src="js/tank-management.js"></script>
+    <script src="js/alert-system.js"></script>
     <script>
         // Check authentication
         if (!sessionStorage.getItem('adminLoggedIn')) {
