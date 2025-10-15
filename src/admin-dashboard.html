@@ -519,6 +519,159 @@
             background: #3498db;
         }
 
+        .reports-header {
+            margin-bottom: 2rem;
+        }
+
+        .report-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .report-select {
+            padding: 0.5rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .analytics-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .analytics-card h3 {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-change {
+            font-size: 0.9rem;
+        }
+
+        .metric-change.positive {
+            color: #27ae60;
+        }
+
+        .metric-change.negative {
+            color: #e74c3c;
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .chart-placeholder {
+            width: 100%;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .report-tables {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .table-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .table-card h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        .report-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-badge.normal {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+
+        .status-badge.warning {
+            background: #fef9e7;
+            color: #f39c12;
+        }
+
+        .status-badge.critical {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+
+        .status-badge.low {
+            background: #fdeaa7;
+            color: #e67e22;
+        }
+
         @media (max-width: 768px) {
             .sidebar {
                 transform: translateX(-100%);
@@ -627,12 +780,24 @@
 
             <section id="alerts" class="content-section">
                 <h2 class="section-title">Alert Management</h2>
-                <div id="alertsList"></div>
+                <div class="alert-controls">
+                    <button class="btn-primary" onclick="testAlarm()">Test Alarm</button>
+                    <button class="btn-secondary" onclick="muteAlarm()">Mute Alarms</button>
+                </div>
+                <div class="alert-list">
+                    <div class="alert-item critical">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div class="alert-content">
+                            <h4>Critical Water Level - Tank 1</h4>
+                            <p>Water level below critical threshold (15%)</p>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             <section id="reports" class="content-section">
                 <h2 class="section-title">Reports & Analytics</h2>
-                <p>Generate and view system reports and analytics.</p>
+                <div id="reportsContainer"></div>
             </section>
 
             <section id="settings" class="content-section">
@@ -644,6 +809,7 @@
 
     <script src="js/tank-management.js"></script>
     <script src="js/alert-system.js"></script>
+    <script src="js/reports-analytics.js"></script>
     <script>
         // Check authentication
         if (!sessionStorage.getItem('adminLoggedIn')) {
@@ -680,6 +846,43 @@
             sessionStorage.removeItem('adminLoggedIn');
             sessionStorage.removeItem('adminUsername');
             window.location.href = 'admin-login.html';
+        }
+
+        // Alarm management functions
+        function testAlarm() {
+            playAlarmSound();
+            showNotification('Test alarm triggered', 'info');
+        }
+
+        function muteAlarm() {
+            localStorage.setItem('alarmMuted', 'true');
+            showNotification('Alarms muted', 'success');
+        }
+
+        function playAlarmSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `<i class="fas fa-info-circle"></i> ${message}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
         }
     </script>
 </body>
